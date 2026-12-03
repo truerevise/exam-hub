@@ -153,6 +153,6 @@ if (location.pathname.endsWith('/test.html') || location.pathname.endsWith('/liv
   await import('./last-question-submit.js?v=1').catch(e => console.warn('Submit visibility guard unavailable:', e));
 }
 
-if (location.pathname.endsWith('/test.html')) {
-  import('./bilingual-test.js?v=1').catch(e => console.warn('Bilingual test handler unavailable:', e));
-}
+// The main test.html renderer already handles English/Telugu. Do not load
+// the legacy bilingual renderer: it re-fetches the question bank and exposes
+// explanations before the exam is submitted.
