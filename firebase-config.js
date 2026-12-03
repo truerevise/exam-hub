@@ -14,30 +14,24 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app);
 export const auth = getAuth(app);
+// Keep Firebase exports synchronous: importing this shared module must never
+// block page rendering while browser auth persistence is being initialized.
 export const authReady = setPersistence(auth, browserLocalPersistence).catch(() => {});
 
 const isDailyLivePage = () => location.pathname.endsWith('/live-test.html');
 
-// Daily Live Tests may use a temporary anonymous Firebase identity.
-// Never let that temporary identity take over normal student/admin pages.
+// Authentication transitions run in the background and are limited to the
+// Daily Live Test route. Other pages keep their existing signed-in session.
 if (isDailyLivePage()) {
-  await authReady;
-  if (!auth.currentUser) {
-    try {
-      await signInAnonymously(auth);
-    } catch (e) {
-      console.warn('Anonymous Daily Live Test sign-in unavailable:', e.message);
+  void authReady.then(async () => {
+    if (!auth.currentUser) {
+      try {
+        await signInAnonymously(auth);
+      } catch (e) {
+        console.warn('Anonymous Daily Live Test sign-in unavailable:', e.message);
+      }
     }
-  }
-} else {
-  await authReady;
-  if (auth.currentUser?.isAnonymous) {
-    try {
-      await signOut(auth);
-    } catch (e) {
-      console.warn('Could not clear temporary anonymous session:', e.message);
-    }
-  }
+  });
 }
 
 const SUPER_ADMINS = new Set([
