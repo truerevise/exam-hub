@@ -40,7 +40,7 @@ pre,code{max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
 <div class="buttons"><button id="prevBtn">← Previous</button><button id="nextBtn">Next →</button><button id="submitBtn" style="display:none">✓ Submit Test</button></div>
 <div id="drawer" class="drawer"><div id="scrim" class="scrim"></div><aside class="side"><div class="side-head"><div><b>Question Navigation</b><div id="sideCount" style="color:#9ba7b8;font-size:12px;margin-top:4px"></div></div><button id="closeDrawer" class="close">×</button></div><div class="legend"><span><i class="dot answered"></i> Answered</span><span><i class="dot"></i> Unanswered</span><span><i class="dot current"></i> Current</span></div><div id="palette" class="palette"></div><button id="sideSubmit" class="side-submit" style="display:none">SUBMIT TEST</button></aside></div>
 <script type="module">
-import{auth,db}from'./firebase-config.js';
+import{auth,db}from'./firebase-config.js?v=20261203-examfix1';
 import{onAuthStateChanged}from'https://www.gstatic.com/firebasejs/12.17.0/firebase-auth.js';
 import{collection,query,where,getDocs,addDoc,doc,getDoc,setDoc,deleteDoc,serverTimestamp}from'https://www.gstatic.com/firebasejs/12.17.0/firebase-firestore.js';
 const p=new URLSearchParams(location.search),exam=p.get('exam')||'',subject=p.get('subject')||'',batchId=p.get('batchId')||'',section=p.get('section')||'General';
