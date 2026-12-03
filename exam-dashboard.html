@@ -59,13 +59,17 @@ pre,code{max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
 <div class="note">Test availability is calculated from the questions currently uploaded. Exams without content remain visible, but they will clearly show that practice is not ready yet.</div>
 </main>
 <script type="module">
-import{db}from'./firebase-config.js';import{collection,getDocs}from'https://www.gstatic.com/firebasejs/12.17.0/firebase-firestore.js';
-const $=id=>document.getElementById(id),grid=$('grid');let rows=[];
-function clean(v){return String(v??'').trim().replace(/\s+/g,' ')}
-function canonicalExam(v){const x=clean(v).toLowerCase();if(['tg set','ts set','telangana set','telangana state eligibility test'].includes(x))return'Telangana SET';if(['tg police','telangana police','police'].includes(x))return'TG Police';return clean(v)}
-const order=['Telangana SET','TG Police','UGC NET','TSPSC','TET','Commerce'];const icons={'Telangana SET':'📘','TG Police':'👮','UGC NET':'🎓','TSPSC':'🏛️','TET':'📝','Commerce':'💼'};
+import{db}from'./firebase-config.js';
+import{collection,getCountFromServer,query,where}from'https://www.gstatic.com/firebasejs/12.17.0/firebase-firestore.js';
+const $=id=>document.getElementById(id),grid=$('grid');
+const order=['Telangana SET','TG Police','UGC NET','TSPSC','TET','Commerce'];
+const aliases={'Telangana SET':['Telangana SET','TG SET','TS SET','Telangana State Eligibility Test'],'TG Police':['TG Police','Telangana Police','Police'],'UGC NET':['UGC NET'],'TSPSC':['TSPSC'],'TET':['TET','TG TET'],'Commerce':['Commerce']};
+const icons={'Telangana SET':'📘','TG Police':'👮','UGC NET':'🎓','TSPSC':'🏛️','TET':'📝','Commerce':'💼'};
 const desc={'Telangana SET':'Subject-wise mock tests for Telangana State Eligibility Test preparation.','TG Police':'Practice Telangana Police papers and build speed and accuracy.','UGC NET':'Paper and subject-wise preparation for UGC NET aspirants.','TSPSC':'Exam-focused practice for TSPSC preparation and revision.','TET':'Topic-wise practice for teaching eligibility preparation.','Commerce':'Commerce MCQs, concepts and detailed solutions.'};
-function render(){const q=$('search').value.trim().toLowerCase();const map=new Map();rows.forEach(r=>{const e=canonicalExam(r.exam);if(e)map.set(e,(map.get(e)||0)+1)});const names=[...new Set([...order,...map.keys()])].filter(n=>n.toLowerCase().includes(q));names.sort((a,b)=>{const ai=order.indexOf(a),bi=order.indexOf(b);if(ai>=0||bi>=0)return(ai<0?999:ai)-(bi<0?999:bi);return a.localeCompare(b)});grid.innerHTML='';if(!names.length){grid.innerHTML='<div class="empty">No exams match your search.</div>';return}names.forEach((name,i)=>{const count=map.get(name)||0;const a=document.createElement('a');a.className='card'+(count?'':' secondary');a.href=`mock-test.html?exam=${encodeURIComponent(name)}`;a.innerHTML=`<div class="card-top"><div class="icon">${icons[name]||'🎯'}</div><span class="count">${count?count+' questions':'Coming soon'}</span></div><h2></h2><p></p><span class="action">${count?'Open Exam →':'View Exam →'}</span>`;a.querySelector('h2').textContent=name;a.querySelector('p').textContent=desc[name]||'Open this exam to explore available subjects and mock tests.';grid.appendChild(a)})}
-async function load(){grid.innerHTML='<div class="empty">Loading exams…</div>';try{const s=await getDocs(collection(db,'questions'));rows=s.docs.map(d=>({id:d.id,...d.data()}));render()}catch(e){console.error(e);grid.innerHTML='<div class="empty">Unable to load exam availability right now. Please refresh and try again.</div>'}}
-$('search').oninput=render;$('clear').onclick=()=>{$('search').value='';render()};load();
+async function render(){const term=$('search').value.trim().toLowerCase();const names=order.filter(n=>n.toLowerCase().includes(term));grid.innerHTML='<div class="empty">Checking available questions…</div>';try{
+ const counts=await Promise.all(names.map(async name=>{let total=0;for(const alias of aliases[name]){const snap=await getCountFromServer(query(collection(db,'questions'),where('exam','==',alias)));total+=snap.data().count||0}return{name,count:total}}));
+ grid.innerHTML='';if(!counts.length){grid.innerHTML='<div class="empty">No exams match your search.</div>';return}
+ counts.forEach(({name,count})=>{const a=document.createElement('a');a.className='card'+(count?'':' secondary');a.href='mock-test.html?exam='+encodeURIComponent(name);a.innerHTML='<div class="card-top"><div class="icon">'+(icons[name]||'🎯')+'</div><span class="count">'+(count?count+' questions':'See available tests')+'</span></div><h2></h2><p></p><span class="action">Open Exam →</span>';a.querySelector('h2').textContent=name;a.querySelector('p').textContent=desc[name]||'Open this exam to explore available subjects and mock tests.';grid.appendChild(a)});
+ }catch(e){console.error(e);grid.innerHTML='<div class="empty">Unable to load exam availability right now. Please refresh and try again.</div>'}}
+$('search').oninput=render;$('clear').onclick=()=>{$('search').value='';render()};render();
 </script></body></html>
