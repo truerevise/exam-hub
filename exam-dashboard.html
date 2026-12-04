@@ -62,7 +62,7 @@ pre,code{max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
 import{db}from'./firebase-config.js';
 import{collection,getCountFromServer,query,where}from'https://www.gstatic.com/firebasejs/12.17.0/firebase-firestore.js';
 const $=id=>document.getElementById(id),grid=$('grid');
-const order=['Telangana SET','TG Police','UGC NET','TGPSC','TET','Commerce'];
+const order=['TGPSC','Telangana SET','TG Police','UGC NET','TET','Commerce'];
 const aliases={'Telangana SET':['Telangana SET','TG SET','TS SET','Telangana State Eligibility Test'],'TG Police':['TG Police','Telangana Police','Police'],'UGC NET':['UGC NET'],'TGPSC':['TGPSC','TSPSC','Telangana Public Service Commission','Telangana State Public Service Commission'],'TET':['TET','TG TET'],'Commerce':['Commerce']};
 const icons={'Telangana SET':'📘','TG Police':'👮','UGC NET':'🎓','TGPSC':'🏛️','TET':'📝','Commerce':'💼'};
 const desc={'Telangana SET':'Subject-wise mock tests for Telangana State Eligibility Test preparation.','TG Police':'Practice Telangana Police papers and build speed and accuracy.','UGC NET':'Paper and subject-wise preparation for UGC NET aspirants.','TGPSC':'Exam-focused practice for Telangana Public Service Commission exams.','TET':'Topic-wise practice for teaching eligibility preparation.','Commerce':'Commerce MCQs, concepts and detailed solutions.'};
